@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 研习笔记 · 人工智能与应用</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2316223f'/%3E%3Ctext x='12' y='16' font-size='12' text-anchor='middle' fill='%230ea5e9' font-family='Arial' font-weight='bold'%3EAI%3C/text%3E%3C/svg%3E" />
+<style>
+  /* ==========================================================================
+     设计变量：深蓝 / 白色 / 浅灰 为主，青色 + 紫色点缀
+     ========================================================================== */
+  :root {
+    --bg: #f3f5fa;                 /* 页面浅灰背景 */
+    --surface: #ffffff;            /* 卡片/面板背景 */
+    --surface-2: #f7f9fc;          /* 次级背景 */
+    --navy: #16223f;               /* 深蓝（主色） */
+    --navy-2: #22345f;             /* 深蓝亮一档 */
+    --ink: #1f2937;                /* 正文颜色 */
+    --muted: #6b7280;              /* 次要文字 */
+    --faint: #9aa3b2;              /* 更淡的文字 */
+    --border: #e6eaf1;             /* 边框 */
+    --accent: #0ea5e9;             /* 青色强调 */
+    --accent-2: #7c5cff;           /* 紫色强调 */
+    --accent-soft: #e8f4fe;        /* 青色浅底 */
+    --accent2-soft: #f0ecff;       /* 紫色浅底 */
+    --danger: #e5484d;
+    --star: #f5a623;
+    --shadow-sm: 0 1px 2px rgba(22, 34, 63, .06);
+    --shadow: 0 4px 16px rgba(22, 34, 63, .10);
+    --shadow-lg: 0 16px 48px rgba(22, 34, 63, .18);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "Consolas",
+            "Liberation Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; }
+
+  .icon { width: 18px; height: 18px; display: inline-block; vertical-align: -3px; }
+  .icon-sm { width: 15px; height: 15px; vertical-align: -2px; }
+
+  /* ==========================================================================
+     顶部导航栏
+     ========================================================================== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 12px;
+    height: 60px; padding: 0 18px;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-2) 60%, #2b4070 100%);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(22, 34, 63, .25);
+  }
+  .menu-btn {
+    display: none;
+    background: rgba(255,255,255,.12); color: #fff; border: 0;
+    width: 38px; height: 38px; border-radius: 8px;
+    align-items: center; justify-content: center;
+  }
+  .menu-btn:hover { background: rgba(255,255,255,.22); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+  .brand .logo {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-size: 16px;
+  }
+  .brand small { display: block; font-size: 11px; font-weight: 400; opacity: .75; line-height: 1; margin-top: 1px; }
+
+  .search-wrap { flex: 1; max-width: 520px; margin: 0 auto; position: relative; }
+  .search-wrap .icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--faint); pointer-events: none;
+  }
+  .search-input {
+    width: 100%; height: 40px; padding: 0 14px 0 40px;
+    border: 1px solid rgba(255,255,255,.15); border-radius: 10px;
+    background: rgba(255,255,255,.12); color: #fff; outline: none;
+    transition: background .2s, border-color .2s;
+  }
+  .search-input::placeholder { color: rgba(255,255,255,.6); }
+  .search-input:focus { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.5); }
+
+  .new-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 40px; padding: 0 16px; white-space: nowrap;
+    background: linear-gradient(135deg, var(--accent), #2f8fff);
+    color: #fff; border: 0; border-radius: 10px; font-weight: 600; font-size: 14px;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, .35);
+    transition: transform .12s, box-shadow .2s;
+  }
+  .new-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(14, 165, 233, .45); }
+  .new-btn:active { transform: translateY(0); }
+
+  /* ==========================================================================
+     主布局
+     ========================================================================== */
+  .layout {
+    display: grid;
+    grid-template-columns: 250px 1fr 330px;
+    gap: 16px;
+    padding: 16px 18px;
+    max-width: 1600px; margin: 0 auto;
+    align-items: start;
+  }
+
+  /* ==========================================================================
+     左侧栏
+     ========================================================================== */
+  .sidebar {
+    position: sticky; top: 76px;
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: calc(100vh - 92px); overflow-y: auto;
+  }
+  .side-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .side-title {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em;
+    margin: 2px 4px 10px;
+  }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 9px 12px; margin-bottom: 2px;
+    background: transparent; border: 0; border-radius: 8px;
+    color: var(--ink); font-size: 14px; text-align: left;
+    transition: background .15s, color .15s;
+  }
+  .nav-item:hover { background: var(--surface-2); }
+  .nav-item.active { background: var(--accent-soft); color: var(--navy-2); font-weight: 600; }
+  .nav-item .count {
+    font-size: 12px; color: var(--faint); background: var(--surface-2);
+    padding: 1px 8px; border-radius: 10px; font-weight: 500;
+  }
+  .nav-item.active .count { background: #fff; color: var(--accent); }
+  .nav-item .icon { color: var(--muted); margin-right: 8px; }
+  .nav-item.active .icon { color: var(--accent); }
+
+  .cat-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 7px 12px; margin-bottom: 2px;
+    background: transparent; border: 0; border-radius: 8px;
+    color: var(--ink); font-size: 13.5px; text-align: left;
+    transition: background .15s;
+  }
+  .cat-item:hover { background: var(--surface-2); }
+  .cat-item.active { background: var(--accent2-soft); color: var(--accent-2); font-weight: 600; }
+  .cat-item .dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; flex: none;
+    background: var(--accent);
+  }
+  .cat-item .count { font-size: 12px; color: var(--faint); }
+
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 20px; font-size: 12.5px;
+    background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--border); transition: all .15s;
+  }
+  .tag-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .tag-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tag-chip .count { opacity: .7; font-size: 11px; }
+
+  /* ==========================================================================
+     主区域
+     ========================================================================== */
+  .main { min-width: 0; }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .toolbar h1 { font-size: 18px; margin: 0; font-weight: 700; color: var(--navy); }
+  .toolbar .sub { font-size: 13px; color: var(--muted); }
+
+  .note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+  .note-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow-sm); cursor: pointer;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .15s, box-shadow .2s, border-color .2s;
+    position: relative;
+  }
+  .note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #d4deec; }
+  .note-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .note-card.pinned { border-left: 3px solid var(--accent-2); }
+
+  .card-head { display: flex; align-items: flex-start; gap: 8px; }
+  .card-head h3 {
+    flex: 1; margin: 0; font-size: 15.5px; font-weight: 600; color: var(--navy);
+    line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .pin-badge, .star-badge { flex: none; margin-top: 2px; }
+  .pin-badge .icon { color: var(--accent-2); }
+  .star-badge .icon { color: var(--star); }
+
+  .card-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--faint); flex-wrap: wrap; }
+  .cat-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: var(--accent-soft); color: #0876b5;
+  }
+  .cat-badge.purple { background: var(--accent2-soft); color: #5b3fd4; }
+
+  .card-snippet {
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 0;
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card-tags .mini-tag {
+    font-size: 11.5px; color: var(--muted); background: var(--surface-2);
+    padding: 2px 8px; border-radius: 6px;
+  }
+  .card-actions {
+    display: flex; gap: 4px; padding-top: 10px; border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .icon-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: transparent; border: 0; color: var(--muted);
+    padding: 6px 9px; border-radius: 7px; font-size: 13px;
+    transition: background .15s, color .15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--navy-2); }
+  .icon-btn.danger:hover { background: #fdecec; color: var(--danger); }
+  .icon-btn .icon-sm { color: currentColor; }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center; padding: 70px 20px; color: var(--faint);
+  }
+  .empty .big { font-size: 46px; margin-bottom: 10px; }
+  .empty p { margin: 4px 0; font-size: 14px; }
+
+  /* ==========================================================================
+     编辑器
+     ========================================================================== */
+  .editor { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .editor-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .editor-head .back-btn {
+    display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent;
+    color: var(--muted); font-size: 13px; padding: 6px 8px; border-radius: 7px;
+  }
+  .editor-head .back-btn:hover { background: var(--surface-2); color: var(--navy-2); }
+  .editor-head .spacer { flex: 1; }
+
+  .editor-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .field input[type="text"], .field select, .field textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 12px; font-size: 14px; color: var(--ink); background: var(--surface);
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .field input[type="text"]:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .field textarea { resize: vertical; min-height: 320px; font-family: var(--mono); font-size: 13.5px; line-height: 1.7; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .md-preview {
+    min-height: 320px; border: 1px solid var(--border); border-radius: 9px;
+    padding: 16px 18px; background: var(--surface-2);
+    overflow-y: auto; max-height: 620px;
+  }
+
+  .editor-foot {
+    display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+    border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    transition: all .15s;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn.primary:hover { background: var(--navy-2); }
+  .btn.accent { background: linear-gradient(135deg, var(--accent), #2f8fff); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(14,165,233,.3); }
+  .btn.accent:hover { box-shadow: 0 5px 14px rgba(14,165,233,.42); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--danger); border-color: #f2c9cb; background: #fff; }
+  .btn.danger:hover { background: #fdecec; }
+  .btn .icon-sm { color: currentColor; }
+  .editor-foot .spacer { flex: 1; }
+
+  /* ==========================================================================
+     右侧面板（预览 / 大纲）
+     ========================================================================== */
+  .right-panel {
+    position: sticky; top: 76px;
+    max-height: calc(100vh - 92px); overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .rp-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .rp-tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .rp-tab {
+    flex: 1; padding: 10px; border: 0; background: transparent; font-size: 13.5px;
+    color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent;
+  }
+  .rp-tab.active { color: var(--navy); border-bottom-color: var(--accent); }
+  .rp-body { padding: 14px 16px; font-size: 13.5px; color: var(--ink); }
+  .rp-body .rp-empty { color: var(--faint); font-size: 13px; text-align: center; padding: 30px 10px; }
+
+  .outline-item { display: block; padding: 4px 0 4px 0; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; transition: all .15s; cursor: pointer; }
+  .outline-item:hover { color: var(--navy-2); }
+  .outline-item.lvl-1 { padding-left: 0; font-weight: 600; color: var(--ink); }
+  .outline-item.lvl-2 { padding-left: 14px; }
+  .outline-item.lvl-3 { padding-left: 28px; }
+  .outline-item.lvl-4 { padding-left: 42px; }
+
+  /* ==========================================================================
+     Markdown 渲染样式
+     ========================================================================== */
+  .md { line-height: 1.75; word-wrap: break-word; }
+  .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { color: var(--navy); margin: 1.2em 0 .5em; line-height: 1.4; font-weight: 700; }
+  .md h1 { font-size: 1.5em; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+  .md h2 { font-size: 1.3em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .md h3 { font-size: 1.15em; }
+  .md p { margin: .6em 0; }
+  .md a { color: var(--accent); text-decoration: none; }
+  .md a:hover { text-decoration: underline; }
+  .md ul, .md ol { padding-left: 1.6em; margin: .5em 0; }
+  .md li { margin: .25em 0; }
+  .md blockquote {
+    margin: .8em 0; padding: 8px 16px; border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 0 6px 6px 0; color: #33445e;
+  }
+  .md code { font-family: var(--mono); font-size: .9em; background: #eef1f6; padding: 2px 6px; border-radius: 5px; color: #c0267a; }
+  .md pre { background: #101828; color: #d8e2f2; padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: .8em 0; }
+  .md pre code { background: transparent; color: inherit; padding: 0; font-size: 13px; }
+  .md hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
+  .md strong { color: var(--navy); }
+
+  /* ==========================================================================
+     遮罩层 / 弹窗 / 提示
+     ========================================================================== */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .5);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+    padding: 20px; backdrop-filter: blur(2px);
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; box-shadow: var(--shadow-lg);
+    width: 100%; max-width: 560px; max-height: 80vh; overflow: hidden;
+    display: flex; flex-direction: column; animation: pop .18s ease;
+  }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { margin: 0; font-size: 16px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .modal-head .close-btn { border: 0; background: transparent; color: var(--muted); width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+  .modal-head .close-btn:hover { background: var(--surface-2); }
+  .modal-body { padding: 18px 20px; overflow-y: auto; }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .summary-box {
+    background: linear-gradient(135deg, var(--accent-soft), var(--accent2-soft));
+    border: 1px solid #dbe7f5; border-radius: 10px; padding: 14px 16px;
+  }
+  .summary-box .kw { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .summary-box .kw span {
+    font-size: 12px; background: #fff; border: 1px solid var(--border);
+    padding: 2px 10px; border-radius: 20px; color: var(--navy-2); font-weight: 600;
+  }
+  .summary-box ul { margin: 0; padding-left: 18px; }
+  .summary-box li { margin: 6px 0; color: #33445e; }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--navy); color: #fff; padding: 10px 20px; border-radius: 10px;
+    font-size: 13.5px; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+    transition: all .25s; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .sidebar-backdrop { display: none; }
+
+  /* ==========================================================================
+     响应式
+     ========================================================================== */
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 230px 1fr; }
+    .right-panel { display: none; }
+  }
+  @media (max-width: 820px) {
+    .menu-btn { display: inline-flex; }
+    .brand small { display: none; }
+    .layout { grid-template-columns: 1fr; padding: 12px; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 270px; z-index: 90;
+      background: var(--bg); padding: 70px 12px 16px; max-height: none;
+      transform: translateX(-100%); transition: transform .25s ease;
+      box-shadow: none;
+    }
+    .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+    .sidebar-backdrop.show {
+      display: block; position: fixed; inset: 0; background: rgba(15,23,42,.4);
+      z-index: 85;
+    }
+    .field-row { grid-template-columns: 1fr; }
+    .topbar { padding: 0 12px; gap: 8px; }
+    .search-wrap { order: 3; flex-basis: 100%; max-width: none; margin: 0 0 6px; }
+    .topbar { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; }
+    .note-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="打开侧栏">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="brand">
+      <div class="logo">🧠</div>
+      <div>
+        研习笔记
+        <small>人工智能与应用</small>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索标题、正文、标签、分类…" />
+    </div>
+    <button class="new-btn" id="newNoteBtn">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      新建笔记
+    </button>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <!-- 左侧栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-card">
+        <div class="side-title">视图</div>
+        <button class="nav-item active" data-mode="all">
+          <span><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>全部笔记</span>
+          <span class="count" id="countAll">0</span>
+        </button>
+        <button class="nav-item" data-mode="favorite">
+          <span><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>收藏</span>
+          <span class="count" id="countFav">0</span>
+        </button>
+        <button class="nav-item" data-mode="pinned">
+          <span><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-1.5-4.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1V12.5L5 17z"/></svg>置顶</span>
+          <span class="count" id="countPin">0</span>
+        </button>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">分类</div>
+        <div id="categoryList"></div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">标签</div>
+        <div class="tag-cloud" id="tagList"></div>
+      </div>
+    </aside>
+
+    <!-- 主区域 -->
+    <main class="main">
+      <!-- 列表视图 -->
+      <section id="listView">
+        <div class="toolbar">
+          <div>
+            <h1 id="listTitle">全部笔记</h1>
+            <div class="sub" id="listSub">共 0 篇</div>
+          </div>
+        </div>
+        <div class="note-grid" id="noteGrid"></div>
+      </section>
+
+      <!-- 编辑器视图 -->
+      <section id="editorView" style="display:none">
+        <div class="editor">
+          <div class="editor-head">
+            <button class="back-btn" id="backBtn">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              返回列表
+            </button>
+            <div class="spacer"></div>
+            <button class="btn ghost" id="toggleFavoriteBtn" title="收藏">
+              <svg class="icon-sm" id="favIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              收藏
+            </button>
+            <button class="btn ghost" id="togglePinBtn" title="置顶">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-1.5-4.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1V12.5L5 17z"/></svg>
+              置顶
+            </button>
+          </div>
+
+          <div class="editor-body">
+            <div class="field">
+              <label for="noteTitle">标题</label>
+              <input type="text" id="noteTitle" placeholder="输入笔记标题…" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="noteCategory">分类</label>
+                <select id="noteCategory"></select>
+              </div>
+              <div class="field">
+                <label for="noteTags">标签（用逗号或空格分隔）</label>
+                <input type="text" id="noteTags" placeholder="如：概念, 算法, 复习" />
+              </div>
+            </div>
+            <div class="field">
+              <label>正文（支持 Markdown）</label>
+              <div class="editor-head" style="padding:0; border:0; margin-bottom:8px;">
+                <div style="display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+                  <button class="rp-tab" id="mdEditTab" style="border-bottom:0; padding:7px 14px;">编辑</button>
+                  <button class="rp-tab" id="mdPreviewTab" style="border-bottom:0; padding:7px 14px;">预览</button>
+                </div>
+                <div class="spacer"></div>
+                <button class="btn accent" id="aiSummaryBtn" style="padding:7px 12px;">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zM19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14zM5 16l.7 2 2 .7-2 .7L5 21l-.7-2-2-.7 2-.7L5 16z"/></svg>
+                  AI 摘要
+                </button>
+              </div>
+              <textarea id="noteContent" placeholder="使用 Markdown 书写笔记，例如：# 标题、**加粗**、- 列表…"></textarea>
+              <div class="md-preview" id="mdPreviewBox" style="display:none;"></div>
+            </div>
+          </div>
+
+          <div class="editor-foot">
+            <button class="btn primary" id="saveBtn">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              保存
+            </button>
+            <button class="btn danger" id="deleteBtn">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              删除
+            </button>
+            <div class="spacer"></div>
+            <span style="font-size:12px; color:var(--faint);" id="editorMeta"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧面板：预览 / 大纲 -->
+    <aside class="right-panel" id="rightPanel">
+      <div class="rp-card">
+        <div class="rp-tabs">
+          <button class="rp-tab active" data-rp="preview">预览</button>
+          <button class="rp-tab" data-rp="outline">大纲</button>
+        </div>
+        <div class="rp-body">
+          <div id="rpPreview">
+            <div class="rp-empty">选择一个笔记以查看预览</div>
+          </div>
+          <div id="rpOutline" style="display:none;"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 弹窗遮罩 -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">提示</h3>
+        <button class="close-btn" id="modalClose">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   AI 研习笔记 —— 单文件应用
+   数据模型：notes[{ id, title, content, tags[], category, favorite, pinned,
+                    createdAt, updatedAt }]
+   持久化：localStorage
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'ai-notes-app-v1';
+
+  /* ---------- 内置分类与示例笔记 ---------- */
+  var DEFAULT_CATEGORIES = [
+    '人工智能基础', '机器学习', '深度学习', '自然语言处理',
+    '计算机视觉', '大模型应用', 'AI 伦理与安全', '项目实践'
+  ];
+
+  var SAMPLE_NOTES = [
+    {
+      title: '什么是人工智能：从图灵测试到通用人工智能',
+      category: '人工智能基础',
+      tags: ['概念', '复习'],
+      favorite: true, pinned: true,
+      content: '# 什么是人工智能\n\n人工智能（Artificial Intelligence, AI）是研究如何让机器模拟、延伸和扩展人类智能的学科。\n\n## 核心定义\n\n- **强人工智能**：具备通用智能，能像人一样思考与解决任意问题\n- **弱人工智能**：专注于特定任务的智能系统（当前主流）\n\n## 发展脉络\n\n1. 1950 年：图灵提出“图灵测试”\n2. 1956 年：达特茅斯会议正式确立 AI 领域\n3. 2012 年后：深度学习推动新一轮爆发\n\n> 一句话总结：人工智能 = 数据 + 算法 + 算力。'
+    },
+    {
+      title: '机器学习三大范式：监督、无监督与强化学习',
+      category: '机器学习',
+      tags: ['概念', '算法'],
+      favorite: true, pinned: false,
+      content: '# 机器学习三大范式\n\n机器学习按学习方式通常分为三类。\n\n## 监督学习\n\n从带标签的数据中学习映射关系，如分类与回归任务。\n\n## 无监督学习\n\n从无标签数据中发现内在结构，如聚类、降维。\n\n## 强化学习\n\n智能体通过与环境的交互和奖励信号不断优化策略。\n\n- 监督学习：需要标签\n- 无监督学习：无需标签\n- 强化学习：通过试错学习'
+    },
+    {
+      title: '反向传播算法详解',
+      category: '深度学习',
+      tags: ['算法', '复习'],
+      favorite: false, pinned: false,
+      content: '# 反向传播算法\n\n反向传播（Backpropagation）是训练神经网络的核心算法，用于高效计算损失函数对各参数的梯度。\n\n## 基本步骤\n\n1. 前向传播：计算输出与损失\n2. 反向传播：从输出层向输入层逐层计算梯度\n3. 参数更新：使用梯度下降更新权重\n\n## 关键点\n\n- 链式法则（Chain Rule）是数学基础\n- 需要可微的激活函数\n- 计算图让梯度计算更直观'
+    },
+    {
+      title: 'Transformer 与自注意力机制',
+      category: '深度学习',
+      tags: ['模型', '论文笔记'],
+      favorite: true, pinned: false,
+      content: '# Transformer 与自注意力\n\nTransformer 是 2017 年提出的架构，核心是**自注意力机制**，摆脱了 RNN 的序列依赖，支持并行计算。\n\n## 自注意力\n\n计算序列中每个 token 与其他 token 的相关性权重，从而捕捉长距离依赖。\n\n## 关键组件\n\n- 多头注意力（Multi-Head Attention）\n- 位置编码（Positional Encoding）\n- 残差连接与层归一化\n- 前馈神经网络\n\n> Transformer 已成为大语言模型的基础架构。'
+    },
+    {
+      title: 'BERT 与文本预训练模型',
+      category: '自然语言处理',
+      tags: ['模型', '论文笔记'],
+      favorite: false, pinned: false,
+      content: '# BERT 与预训练模型\n\nBERT 通过**掩码语言模型（MLM）** 和 **下一句预测（NSP）** 在大规模语料上预训练。\n\n## 特点\n\n- 双向 Transformer 编码器\n- 预训练 + 微调的范式\n- 在多项 NLP 任务上刷新纪录\n\n## 应用\n\n文本分类、命名实体识别、问答系统等。'
+    },
+    {
+      title: '卷积神经网络（CNN）在图像识别中的应用',
+      category: '计算机视觉',
+      tags: ['模型', '项目'],
+      favorite: false, pinned: false,
+      content: '# 卷积神经网络（CNN）\n\nCNN 在图像识别领域表现优异，核心思想是**局部连接**与**权值共享**。\n\n## 典型结构\n\n- 卷积层：提取局部特征\n- 池化层：降维与平移不变性\n- 全连接层：分类输出\n\n## 经典模型\n\nLeNet → AlexNet → VGG → ResNet\n\n## 实践建议\n\n可结合数据增强与迁移学习提升小样本场景下的准确率。'
+    },
+    {
+      title: '大语言模型提示词工程实践',
+      category: '大模型应用',
+      tags: ['项目', '面试'],
+      favorite: false, pinned: true,
+      content: '# 提示词工程\n\n提示词工程（Prompt Engineering）通过精心设计输入来引导大模型生成高质量结果。\n\n## 实用技巧\n\n1. 明确角色与目标\n2. 提供示例（Few-shot）\n3. 要求逐步推理（Chain-of-Thought）\n4. 限定输出格式\n5. 迭代优化措辞\n\n## 常见场景\n\n摘要生成、代码辅助、知识问答、内容创作。'
+    },
+    {
+      title: 'AI 伦理与安全：偏见、隐私与可解释性',
+      category: 'AI 伦理与安全',
+      tags: ['概念', '复习'],
+      favorite: false, pinned: false,
+      content: '# AI 伦理与安全\n\n随着 AI 广泛应用，伦理与安全问题日益重要。\n\n## 核心议题\n\n- **偏见与公平**：数据偏差可能导致歧视性输出\n- **隐私保护**：训练数据与用户隐私\n- **可解释性**：黑盒模型难以理解\n- **安全与对齐**：确保 AI 目标与人类一致\n\n> 负责任地开发 AI 是每个从业者的必修课。'
+    }
+  ];
+
+  /* ---------- 状态 ---------- */
+  var notes = [];
+  var categories = [];
+  var filter = { query: '', category: 'all', tag: null, mode: 'all' };
+  var currentNoteId = null;      // 正在编辑的笔记 id，null 表示新建
+  var rpTab = 'preview';         // 右侧面板当前标签
+  var mdMode = 'edit';           // 编辑器正文模式：edit | preview
+
+  /* ---------- 工具函数 ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function now() { return Date.now(); }
+
+  function uid() { return 'n' + now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* 提取纯文本摘要（用于列表卡片） */
+  function toPlainText(md) {
+    return md
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/[#>*`\-\[\]()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /* ---------- Markdown 渲染（无外部依赖） ---------- */
+  function renderMarkdown(src) {
+    if (!src) return '';
+    var codeBlocks = [];
+    var text = escapeHtml(src);
+
+    // 1. 提取围栏代码块
+    text = text.replace(/```(\w*)\r?\n([\s\S]*?)```/g, function (_, lang, code) {
+      codeBlocks.push('<pre><code>' + code + '</code></pre>');
+      return '\u0000' + (codeBlocks.length - 1) + '\u0000';
+    });
+
+    // 2. 行内渲染
+    function inline(s) {
+      s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      return s;
+    }
+
+    function isBlockStart(t) {
+      return /^(#{1,6})\s+/.test(t) || /^>/.test(t) || /^[-*+]\s+/.test(t) ||
+             /^\d+[.)]\s+/.test(t) || /^([-*_])(\s*\1\s*){2,}$/.test(t) ||
+             /^\u0000\d+\u0000$/.test(t);
+    }
+
+    var lines = text.split('\n');
+    var out = [];
+    var i = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+      var t = line.trim();
+
+      if (t === '') { i++; continue; }
+
+      // 代码块占位符
+      var cb = t.match(/^\u0000(\d+)\u0000$/);
+      if (cb) { out.push(codeBlocks[Number(cb[1])]); i++; continue; }
+
+      // 标题
+      var h = t.match(/^(#{1,6})\s+(.*)$/);
+      if (h) {
+        var lvl = h[1].length;
+        out.push('<h' + lvl + '>' + inline(h[2]) + '</h' + lvl + '>');
+        i++; continue;
+      }
+
+      // 分隔线
+      if (/^([-*_])(\s*\1\s*){2,}$/.test(t)) { out.push('<hr>'); i++; continue; }
+
+      // 引用
+      if (/^>/.test(t)) {
+        var q = [];
+        while (i < lines.length && /^>/.test(lines[i].trim())) {
+          q.push(lines[i].trim().replace(/^>\s?/, ''));
+          i++;
+        }
+        out.push('<blockquote>' + inline(q.join(' ')) + '</blockquote>');
+        continue;
+      }
+
+      // 无序列表
+      if (/^[-*+]\s+/.test(t)) {
+        var ul = [];
+        while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) {
+          ul.push('<li>' + inline(lines[i].trim().replace(/^[-*+]\s+/, '')) + '</li>');
+          i++;
+        }
+        out.push('<ul>' + ul.join('') + '</ul>');
+        continue;
+      }
+
+      // 有序列表
+      if (/^\d+[.)]\s+/.test(t)) {
+        var ol = [];
+        while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+          ol.push('<li>' + inline(lines[i].trim().replace(/^\d+[.)]\s+/, '')) + '</li>');
+          i++;
+        }
+        out.push('<ol>' + ol.join('') + '</ol>');
+        continue;
+      }
+
+      // 段落（合并连续的非空行）
+      var para = [line];
+      i++;
+      while (i < lines.length && lines[i].trim() !== '' && !isBlockStart(lines[i].trim())) {
+        para.push(lines[i]);
+        i++;
+      }
+      out.push('<p>' + inline(para.join('<br>')) + '</p>');
+    }
+
+    return out.join('');
+  }
+
+  /* 提取大纲（标题层级） */
+  function extractOutline(src) {
+    var out = [];
+    src.split('\n').forEach(function (l) {
+      var m = l.trim().match(/^(#{1,4})\s+(.*)$/);
+      if (m) out.push({ level: m[1].length, text: m[2].replace(/[*`]/g, '') });
+    });
+    return out;
+  }
+
+  /* ---------- 持久化 ---------- */
+  function saveStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes: notes, categories: categories }));
+    } catch (e) { console.warn('保存失败', e); }
+  }
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        notes = data.notes || [];
+        categories = (data.categories && data.categories.length) ? data.categories : DEFAULT_CATEGORIES.slice();
+        return true;
+      }
+    } catch (e) { console.warn('读取失败', e); }
+    return false;
+  }
+
+  function seedData() {
+    var base = now();
+    notes = SAMPLE_NOTES.map(function (n, idx) {
+      return {
+        id: uid(),
+        title: n.title,
+        content: n.content,
+        tags: n.tags,
+        category: n.category,
+        favorite: !!n.favorite,
+        pinned: !!n.pinned,
+        createdAt: base - (SAMPLE_NOTES.length - idx) * 3600e3,
+        updatedAt: base - (SAMPLE_NOTES.length - idx) * 3600e3
+      };
+    });
+    categories = DEFAULT_CATEGORIES.slice();
+    saveStore();
+  }
+
+  /* ---------- 派生数据 ---------- */
+  function getTagCounts() {
+    var map = {};
+    notes.forEach(function (n) {
+      n.tags.forEach(function (t) {
+        if (t) map[t] = (map[t] || 0) + 1;
+      });
+    });
+    return map;
+  }
+
+  function getFilteredNotes() {
+    var q = filter.query.trim().toLowerCase();
+    return notes.filter(function (n) {
+      if (filter.mode === 'favorite' && !n.favorite) return false;
+      if (filter.mode === 'pinned' && !n.pinned) return false;
+      if (filter.category !== 'all' && n.category !== filter.category) return false;
+      if (filter.tag && n.tags.indexOf(filter.tag) === -1) return false;
+      if (q) {
+        var hay = (n.title + ' ' + n.content + ' ' + n.tags.join(' ') + ' ' + n.category).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return b.updatedAt - a.updatedAt;
+    });
+  }
+
+  /* ---------- 渲染：侧栏 ---------- */
+  function renderSidebar() {
+    var tagCounts = getTagCounts();
+
+    $('countAll').textContent = notes.length;
+    $('countFav').textContent = notes.filter(function (n) { return n.favorite; }).length;
+    $('countPin').textContent = notes.filter(function (n) { return n.pinned; }).length;
+
+    // 视图切换
+    var navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-mode') === filter.mode);
+    });
+
+    // 分类列表
+    var catHtml = '<button class="cat-item ' + (filter.category === 'all' ? 'active' : '') + '" data-cat="all">' +
+      '<span class="dot" style="background:#cbd5e1;"></span><span>全部分类</span>' +
+      '<span class="count">' + notes.length + '</span></button>';
+    categories.forEach(function (c) {
+      var cnt = notes.filter(function (n) { return n.category === c; }).length;
+      catHtml += '<button class="cat-item ' + (filter.category === c ? 'active' : '') + '" data-cat="' + escapeHtml(c) + '">' +
+        '<span class="dot"></span><span>' + escapeHtml(c) + '</span>' +
+        '<span class="count">' + cnt + '</span></button>';
+    });
+    $('categoryList').innerHTML = catHtml;
+
+    // 标签列表
+    var tagKeys = Object.keys(tagCounts);
+    var tagHtml = '<button class="tag-chip ' + (filter.tag === null ? 'active' : '') + '" data-tag="">全部标签</button>';
+    tagKeys.forEach(function (t) {
+      tagHtml += '<button class="tag-chip ' + (filter.tag === t ? 'active' : '') + '" data-tag="' + escapeHtml(t) + '">' +
+        escapeHtml(t) + ' <span class="count">' + tagCounts[t] + '</span></button>';
+    });
+    if (tagKeys.length === 0) tagHtml = '<span style="font-size:12px;color:var(--faint);">暂无标签</span>';
+    $('tagList').innerHTML = tagHtml;
+  }
+
+  /* ---------- 渲染：笔记列表 ---------- */
+  function renderList() {
+    var list = getFilteredNotes();
+    var titles = { all: '全部笔记', favorite: '收藏的笔记', pinned: '置顶的笔记' };
+
+    var name = filter.category !== 'all' ? filter.category :
+               (filter.tag ? '#' + filter.tag : titles[filter.mode]);
+    var extra = filter.query.trim() ? ' · 搜索“' + filter.query.trim() + '”' : '';
+    $('listTitle').textContent = name + extra;
+    $('listSub').textContent = '共 ' + list.length + ' 篇';
+
+    if (list.length === 0) {
+      $('noteGrid').innerHTML =
+        '<div class="empty"><div class="big">📭</div><p>没有找到匹配的笔记</p><p style="color:var(--faint);font-size:12.5px;">试试调整搜索关键词或筛选条件</p></div>';
+      return;
+    }
+
+    $('noteGrid').innerHTML = list.map(function (n) {
+      var snippet = toPlainText(n.content).slice(0, 90);
+      var tagsHtml = n.tags.map(function (t) { return '<span class="mini-tag">' + escapeHtml(t) + '</span>'; }).join('');
+      return '' +
+        '<div class="note-card ' + (n.pinned ? 'pinned ' : '') + (n.id === currentNoteId ? 'selected ' : '') + '" data-id="' + n.id + '">' +
+          '<div class="card-head">' +
+            '<h3>' + escapeHtml(n.title) + '</h3>' +
+            (n.pinned ? '<span class="pin-badge" title="已置顶"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-1.5-4.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1V12.5L5 17z"/></svg></span>' : '') +
+            (n.favorite ? '<span class="star-badge" title="已收藏"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>' : '') +
+          '</div>' +
+          '<div class="card-meta">' +
+            '<span class="cat-badge">' + escapeHtml(n.category) + '</span>' +
+            '<span>更新于 ' + fmtTime(n.updatedAt) + '</span>' +
+          '</div>' +
+          '<p class="card-snippet">' + escapeHtml(snippet) + '</p>' +
+          (tagsHtml ? '<div class="card-tags">' + tagsHtml + '</div>' : '') +
+          '<div class="card-actions">' +
+            '<button class="icon-btn act-fav" data-id="' + n.id + '" title="收藏">' +
+              '<svg class="icon-sm" viewBox="0 0 24 24" fill="' + (n.favorite ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="color:' + (n.favorite ? 'var(--star)' : 'inherit') + '"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+              '收藏</button>' +
+            '<button class="icon-btn act-pin" data-id="' + n.id + '" title="置顶">' +
+              '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:' + (n.pinned ? 'var(--accent-2)' : 'inherit') + '"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14l-1.5-4.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1V12.5L5 17z"/></svg>' +
+              '置顶</button>' +
+            '<div class="spacer" style="flex:1;"></div>' +
+            '<button class="icon-btn danger act-del" data-id="' + n.id + '" title="删除">' +
+              '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+              '删除</button>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ---------- 渲染：右侧面板 ---------- */
+  function setRightPanelContent(content) {
+    $('rpPreview').innerHTML = '<div class="md">' + renderMarkdown(content || '') + '</div>';
+    var outline = extractOutline(content || '');
+    $('rpOutline').innerHTML = outline.length
+      ? outline.map(function (o) {
+          return '<div class="outline-item lvl-' + o.level + '">' + escapeHtml(o.text) + '</div>';
+        }).join('')
+      : '<div class="rp-empty">暂无大纲（使用 # 标题生成）</div>';
+  }
+
+  function renderRightPanel() {
+    // 编辑器打开时预览当前草稿，否则预览选中的笔记
+    if ($('editorView').style.display !== 'none') {
+      setRightPanelContent($('noteContent').value || '');
+    } else {
+      var note = notes.find(function (n) { return n.id === currentNoteId; });
+      if (!note) {
+        $('rpPreview').innerHTML = '<div class="rp-empty">选择或新建一个笔记以查看预览与大纲</div>';
+        $('rpOutline').innerHTML = '';
+        return;
+      }
+      setRightPanelContent(note.content || '');
+    }
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderList();
+    renderRightPanel();
+  }
+
+  /* ---------- 编辑器 ---------- */
+  function populateCategorySelect(selected) {
+    var sel = $('noteCategory');
+    sel.innerHTML = categories.map(function (c) {
+      return '<option value="' + escapeHtml(c) + '"' + (c === selected ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+    }).join('') + '<option value="__new__">＋ 新建分类…</option>';
+  }
+
+  function openEditor(id) {
+    currentNoteId = id;
+    var note = id ? notes.find(function (n) { return n.id === id; }) : null;
+
+    $('listView').style.display = 'none';
+    $('editorView').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (note) {
+      $('noteTitle').value = note.title;
+      $('noteTags').value = note.tags.join(', ');
+      $('noteContent').value = note.content;
+      populateCategorySelect(note.category);
+      $('editorMeta').textContent = '创建于 ' + fmtTime(note.createdAt) + ' · 更新于 ' + fmtTime(note.updatedAt);
+      $('deleteBtn').style.display = 'inline-flex';
+    } else {
+      $('noteTitle').value = '';
+      $('noteTags').value = '';
+      $('noteContent').value = '';
+      populateCategorySelect(categories[0]);
+      $('editorMeta').textContent = '新建笔记';
+      $('deleteBtn').style.display = 'none';
+    }
+
+    updateEditorBadges();
+    setMdMode('edit');
+    renderRightPanel();
+    closeSidebar();
+  }
+
+  function closeEditor() {
+    currentNoteId = null;
+    $('listView').style.display = 'block';
+    $('editorView').style.display = 'none';
+    renderAll();
+  }
+
+  function updateEditorBadges() {
+    var note = notes.find(function (n) { return n.id === currentNoteId; });
+    var fav = note ? note.favorite : false;
+    var pin = note ? note.pinned : false;
+
+    $('favIcon').setAttribute('fill', fav ? 'currentColor' : 'none');
+    $('favIcon').style.color = fav ? 'var(--star)' : 'inherit';
+    $('toggleFavoriteBtn').style.background = fav ? '#fff7e8' : 'transparent';
+    $('toggleFavoriteBtn').style.borderColor = fav ? '#f5c66a' : 'var(--border)';
+
+    $('togglePinBtn').querySelector('svg').style.color = pin ? 'var(--accent-2)' : 'inherit';
+    $('togglePinBtn').style.background = pin ? 'var(--accent2-soft)' : 'transparent';
+    $('togglePinBtn').style.borderColor = pin ? '#c9bcf5' : 'var(--border)';
+  }
+
+  function saveCurrent() {
+    var title = $('noteTitle').value.trim();
+    if (!title) { showToast('请先填写笔记标题'); $('noteTitle').focus(); return; }
+
+    var cat = $('noteCategory').value;
+    if (cat === '__new__') {
+      var name = prompt('输入新分类名称：');
+      if (!name || !name.trim()) { populateCategorySelect(categories[0]); return; }
+      name = name.trim();
+      if (categories.indexOf(name) === -1) categories.push(name);
+      cat = name;
+    }
+
+    var tags = $('noteTags').value.split(/[,，、\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+    var content = $('noteContent').value;
+
+    var note = currentNoteId ? notes.find(function (n) { return n.id === currentNoteId; }) : null;
+    if (note) {
+      note.title = title;
+      note.category = cat;
+      note.tags = tags;
+      note.content = content;
+      note.updatedAt = now();
+    } else {
+      var ts = now();
+      notes.unshift({
+        id: uid(), title: title, content: content, tags: tags, category: cat,
+        favorite: false, pinned: false, createdAt: ts, updatedAt: ts
+      });
+    }
+
+    saveStore();
+    showToast('笔记已保存 ✓');
+    closeEditor();
+  }
+
+  function deleteCurrent() {
+    if (!currentNoteId) return;
+    var note = notes.find(function (n) { return n.id === currentNoteId; });
+    if (!note) return;
+    if (confirm('确定删除笔记「' + note.title + '」吗？此操作不可恢复。')) {
+      notes = notes.filter(function (n) { return n.id !== currentNoteId; });
+      saveStore();
+      showToast('笔记已删除');
+      closeEditor();
+    }
+  }
+
+  function setMdMode(mode) {
+    mdMode = mode;
+    var editing = mode === 'edit';
+    $('noteContent').style.display = editing ? 'block' : 'none';
+    $('mdPreviewBox').style.display = editing ? 'none' : 'block';
+    $('mdEditTab').classList.toggle('active', editing);
+    $('mdPreviewTab').classList.toggle('active', !editing);
+    if (!editing) {
+      $('mdPreviewBox').innerHTML = '<div class="md">' + renderMarkdown($('noteContent').value) + '</div>';
+    }
+  }
+
+  /* ---------- AI 摘要（模拟） ---------- */
+  function generateSummary(note) {
+    var title = note.title || '未命名笔记';
+    var plain = note.content
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/[#>*`\[\]()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    var sentences = (plain.match(/[^。！？.!?]+[。！？.!?]?/g) || []).filter(function (s) { return s.trim().length > 6; });
+    var core = sentences.slice(0, 2).map(function (s) { return s.trim(); });
+
+    var headings = extractOutline(note.content || '').map(function (h) { return h.text; });
+    var keywords = (note.tags || []).concat(headings.slice(0, 2)).slice(0, 5);
+
+    var points = [];
+    if (core.length) points = points.concat(core.map(function (s) { return '内容要点：' + s; }));
+    if (headings.length) points.push('主要章节：' + headings.join('、'));
+    points.push('该笔记共 ' + plain.length + ' 字，属于「' + note.category + '」分类。');
+
+    return { title: title, keywords: keywords, points: points };
+  }
+
+  function openAiSummary() {
+    var note = currentNoteId ? notes.find(function (n) { return n.id === currentNoteId; }) : null;
+    var content = $('noteContent').value;
+    var title = $('noteTitle').value.trim() || '未命名笔记';
+    var category = $('noteCategory').value === '__new__' ? categories[0] : $('noteCategory').value;
+
+    // 允许对尚未保存的草稿也做摘要
+    var draft = {
+      title: title, content: content, category: category,
+      tags: $('noteTags').value.split(/[,，、\s]+/).filter(Boolean)
+    };
+
+    $('modalTitle').innerHTML =
+      '<svg class="icon" viewBox="0 0 24 24" fill="#7c5cff"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zM19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14zM5 16l.7 2 2 .7-2 .7L5 21l-.7-2-2-.7 2-.7L5 16z"/></svg>' +
+      ' AI 摘要';
+    $('modalBody').innerHTML = '<div style="color:var(--muted);font-size:13px;">正在分析笔记内容…</div>';
+    $('modalFoot').innerHTML = '';
+    openModal();
+
+    // 模拟“生成”延迟，增强体验
+    setTimeout(function () {
+      var r = generateSummary(draft);
+      var kw = r.keywords.map(function (k) { return '<span>' + escapeHtml(k) + '</span>'; }).join('');
+      var pts = r.points.map(function (p) { return '<li>' + escapeHtml(p) + '</li>'; }).join('');
+      $('modalBody').innerHTML =
+        '<div class="summary-box">' +
+          '<div style="font-weight:700;color:var(--navy);margin-bottom:6px;">' + escapeHtml(r.title) + '</div>' +
+          (kw ? '<div class="kw">' + kw + '</div>' : '') +
+          '<ul>' + pts + '</ul>' +
+          '<div style="font-size:11.5px;color:var(--faint);margin-top:10px;">* 以上为本地模拟摘要，未调用外部 API</div>' +
+        '</div>';
+      $('modalFoot').innerHTML = '<button class="btn primary" id="copySummary">复制摘要</button>';
+      var copyBtn = $('copySummary');
+      if (copyBtn) copyBtn.addEventListener('click', function () {
+        var text = r.title + '\n' + r.points.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { showToast('摘要已复制'); });
+        } else { showToast('复制失败，请手动选择'); }
+      });
+    }, 700);
+  }
+
+  /* ---------- 弹窗 / 提示 ---------- */
+  function openModal() { $('overlay').classList.add('show'); }
+  function closeModal() { $('overlay').classList.remove('show'); }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+
+  /* ---------- 侧栏（移动端） ---------- */
+  function openSidebar() { $('sidebar').classList.add('open'); $('sidebarBackdrop').classList.add('show'); }
+  function closeSidebar() { $('sidebar').classList.remove('open'); $('sidebarBackdrop').classList.remove('show'); }
+
+  /* ---------- 事件绑定 ---------- */
+  function bindEvents() {
+    // 顶部
+    $('newNoteBtn').addEventListener('click', function () { openEditor(null); });
+    $('menuBtn').addEventListener('click', openSidebar);
+    $('sidebarBackdrop').addEventListener('click', closeSidebar);
+
+    $('searchInput').addEventListener('input', function () {
+      filter.query = this.value;
+      renderList();
+    });
+
+    // 视图切换
+    document.querySelectorAll('.nav-item').forEach(function (el) {
+      el.addEventListener('click', function () {
+        filter.mode = el.getAttribute('data-mode');
+        renderSidebar();
+        renderList();
+        closeSidebar();
+      });
+    });
+
+    // 分类 / 标签（事件委托）
+    $('categoryList').addEventListener('click', function (e) {
+      var btn = e.target.closest('.cat-item');
+      if (!btn) return;
+      filter.category = btn.getAttribute('data-cat');
+      renderSidebar();
+      renderList();
+      closeSidebar();
+    });
+    $('tagList').addEventListener('click', function (e) {
+      var btn = e.target.closest('.tag-chip');
+      if (!btn) return;
+      filter.tag = btn.getAttribute('data-tag') || null;
+      renderSidebar();
+      renderList();
+      closeSidebar();
+    });
+
+    // 笔记卡片操作（事件委托）
+    $('noteGrid').addEventListener('click', function (e) {
+      var id = e.target.closest('.note-card');
+      if (!id) return;
+      id = id.getAttribute('data-id');
+
+      if (e.target.closest('.act-fav')) {
+        var n1 = notes.find(function (x) { return x.id === id; });
+        n1.favorite = !n1.favorite; saveStore(); renderAll();
+        return;
+      }
+      if (e.target.closest('.act-pin')) {
+        var n2 = notes.find(function (x) { return x.id === id; });
+        n2.pinned = !n2.pinned; saveStore(); renderAll();
+        return;
+      }
+      if (e.target.closest('.act-del')) {
+        var n3 = notes.find(function (x) { return x.id === id; });
+        if (confirm('确定删除笔记「' + n3.title + '」吗？')) {
+          notes = notes.filter(function (x) { return x.id !== id; });
+          saveStore(); renderAll();
+        }
+        return;
+      }
+      // 点击卡片本体 → 打开编辑器
+      openEditor(id);
+    });
+
+    // 编辑器
+    $('backBtn').addEventListener('click', closeEditor);
+    $('saveBtn').addEventListener('click', saveCurrent);
+    $('deleteBtn').addEventListener('click', deleteCurrent);
+    $('toggleFavoriteBtn').addEventListener('click', function () {
+      var n = notes.find(function (x) { return x.id === currentNoteId; });
+      if (!n) return;
+      n.favorite = !n.favorite; updateEditorBadges(); showToast(n.favorite ? '已收藏 ★' : '已取消收藏');
+    });
+    $('togglePinBtn').addEventListener('click', function () {
+      var n = notes.find(function (x) { return x.id === currentNoteId; });
+      if (!n) return;
+      n.pinned = !n.pinned; updateEditorBadges(); showToast(n.pinned ? '已置顶 📌' : '已取消置顶');
+    });
+    $('mdEditTab').addEventListener('click', function () { setMdMode('edit'); });
+    $('mdPreviewTab').addEventListener('click', function () { setMdMode('preview'); });
+    $('aiSummaryBtn').addEventListener('click', openAiSummary);
+
+    // 正文输入时实时刷新右侧预览
+    $('noteContent').addEventListener('input', function () {
+      renderRightPanel();
+    });
+
+    // 右侧面板标签切换
+    document.querySelectorAll('.rp-tab').forEach(function (el) {
+      el.addEventListener('click', function () {
+        rpTab = el.getAttribute('data-rp');
+        document.querySelectorAll('.rp-tab').forEach(function (x) { x.classList.remove('active'); });
+        el.classList.add('active');
+        $('rpPreview').style.display = rpTab === 'preview' ? 'block' : 'none';
+        $('rpOutline').style.display = rpTab === 'outline' ? 'block' : 'none';
+      });
+    });
+
+    // 弹窗关闭
+    $('modalClose').addEventListener('click', closeModal);
+    $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeModal(); });
+
+    // 快捷键：Ctrl/Cmd + S 保存
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if ($('editorView').style.display !== 'none') saveCurrent();
+      }
+      if (e.key === 'Escape') { closeModal(); }
+    });
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    if (!loadStore()) seedData();
+    bindEvents();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
